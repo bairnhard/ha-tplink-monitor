@@ -1,0 +1,22 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "TP-Link Switch Monitor einrichten",
+                "description": "Gib die Daten deines TP-Link-Switches ein.",
+                "data": {
+                    "ip": "IP-Adresse des Switches",
+                    "username": "Benutzername",
+                    "password": "Passwort",
+                    "scan_interval": "Abfrageintervall (Sekunden)",
+                    "mtu": "MTU-Größe"
+                }
+            }
+        },
+        "error": {
+            "auth_failed": "Anmeldung fehlgeschlagen. Prüfe deine Zugangsdaten.",
+            "cannot_connect": "Verbindung zum TP-Link-Switch nicht möglich.",
+            "unknown": "Ein unbekannter Fehler ist aufgetreten."
+        }
+    }
+}

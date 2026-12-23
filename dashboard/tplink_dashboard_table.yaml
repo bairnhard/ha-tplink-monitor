@@ -1,25 +1,25 @@
 type: custom:flex-table-card
 title: TP-LINK Smart Switch
 entities:
-  include: sensor.tp_link_smart_switch_port_.*_bandwidth
+  include: sensor\.(tp_link_smart_switch_)?port_[0-9]+_.*bandwidth
 columns:
   - name: Port
     data: entity_id
-    modify: x.split('_port_')[1].split('_')[0]
+    modify: parseInt(x.match(/port_([0-9]+)_/)[1])
   - name: Name
     data: port_name
   - name: LinkStatus
     data: link_status
-  - name: RX
+  - name: RX packets
     data: rx_good
     modify: >
       '<span style="color:' + (this.entity.attributes.rx_bad > 0 ? 'red' :
-      'black') + ';">' + x + '</span>'
-  - name: TX
+      'inherit') + ';">' + x + '</span>'
+  - name: TX packets
     data: tx_good
     modify: >
       '<span style="color:' + (this.entity.attributes.tx_bad > 0 ? 'red' :
-      'black') + ';">' + x + '</span>'
+      'inherit') + ';">' + x + '</span>'
   - name: Bandwidth
     data: state
     modify: >
@@ -29,7 +29,8 @@ columns:
        parseFloat(x) > 0 ? 'green' :
        'gray') +
       '; font-weight:' + (this.entity.attributes.link_status === 'Link Down' ?
-      'normal' : 'bold') + ';">' + x*1000 + ' Kbps</span>'
+      'normal' : 'bold') + ';">' + (isNaN(parseFloat(x)) ? '-' :
+      Math.round(parseFloat(x) * 1000) + ' kbit/s') + '</span>'
 sort_by: Port
 card_mod:
   style: |

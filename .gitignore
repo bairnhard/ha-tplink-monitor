@@ -1,5 +1,7 @@
-
 *.bak
 venv/
-debugtest.py
-__pycache__
+.venv/
+debug*.py
+__pycache__/
+.pytest_cache/
+.ruff_cache/

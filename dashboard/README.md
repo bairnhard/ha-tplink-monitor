@@ -31,11 +31,11 @@ The card displays:
 - Port number
 - Port name
 - Link status
-- Rx total
-- Tx total
+- Rx packets
+- Tx packets
 - Current bandwidth
 
-Bandwidth is displayed in Kbps and color coded according to traffic level.
-Rx and Tx totals are display in total bytes and turn red if TPlink reports rx_bad or tx_bad on any link.
+Bandwidth is displayed in kbit/s and color coded according to traffic level.
+Rx and Tx totals are packet counts, not bytes. They turn red if the switch reports rx_bad or tx_bad on that port.
 
 Note that if card-mod is not used the table may overflow the card width.

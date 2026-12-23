@@ -1,157 +1,173 @@
-import requests
-import re
-import logging
-from bs4 import BeautifulSoup
+"""Client for the web interface of TP-Link Easy Smart switches."""
 
-_LOGGER = logging.getLogger(__name__)
+from __future__ import annotations
+
+import re
+from typing import Any
+
+import requests
+
 REQUEST_TIMEOUT = 10
 
-# TP-Link Status Mappings
-TPstate = {0: 'Disabled', 1: 'Enabled'}
-TPlinkStatus = {
-    0: "Link Down", 2: "10M Half", 3: "10M Full",
-    5: "100M Full", 6: "1000M Full"
+PORT_STATES = {0: "Disabled", 1: "Enabled"}
+LINK_STATUS = {
+    0: "Link Down",
+    1: "Auto",
+    2: "10M Half",
+    3: "10M Full",
+    4: "100M Half",
+    5: "100M Full",
+    6: "1000M Full",
 }
 
-def fetch_port_statistics(ip, username, password):
-    """Fetch and parse port statistics from TP-Link switch web interface."""
-    session = requests.Session()
-    data = {"logon": "Login", "username": username, "password": password}
+# First value of the "logonInfo" array the switch returns after a login.
+_LOGIN_BAD_CREDENTIALS = (1, 2)
+_LOGIN_TOO_MANY_SESSIONS = (3, 4)
+
+_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+)
+
+
+class SwitchError(Exception):
+    """Base class for all switch errors."""
+
+
+class SwitchConnectionError(SwitchError):
+    """The switch cannot be reached or answered with an HTTP error."""
+
+
+class SwitchAuthError(SwitchError):
+    """The switch rejected the credentials."""
+
+
+class SwitchBusyError(SwitchError):
+    """The switch has no free login session."""
+
+
+class SwitchDataError(SwitchError):
+    """The switch returned a page that cannot be parsed."""
+
+
+def normalize_host(value: str) -> str:
+    """Reduce a pasted URL such as http://192.168.0.1/ to its host part."""
+    host = re.sub(r"^\s*https?://", "", value, flags=re.IGNORECASE)
+    return host.split("/", 1)[0].strip()
+
+
+def fetch_port_statistics(
+    ip: str, username: str, password: str
+) -> dict[int, dict[str, Any]]:
+    """Return the statistics of every port, keyed by port number."""
+    return _fetch(
+        ip, username, password, "PortStatisticsRpm.htm", parse_port_statistics
+    )
+
+
+def fetch_system_info(ip: str, username: str, password: str) -> dict[str, str]:
+    """Return model, MAC address and versions of the switch."""
+    return _fetch(ip, username, password, "SystemInfoRpm.htm", parse_system_info)
+
+
+def _fetch(ip, username, password, page, parser):
+    """Log in, load one page and parse it."""
+    base_url = f"http://{ip}"
     try:
-        # Login to the switch
-        response = session.post(f"http://{ip}/logon.cgi", data=data, timeout=REQUEST_TIMEOUT)
-        if response.status_code != 200:
-            _LOGGER.error("Login failed! Check username and password.")
-            return None
+        with requests.Session() as session:
+            # Some hardware revisions (e.g. TL-SG108E V4) answer 401 to
+            # requests that do not look like they come from a browser.
+            session.headers.update(
+                {"User-Agent": _USER_AGENT, "Referer": f"{base_url}/"}
+            )
+            login = session.post(
+                f"{base_url}/logon.cgi",
+                data={"logon": "Login", "username": username, "password": password},
+                headers={"Origin": base_url},
+                timeout=REQUEST_TIMEOUT,
+            )
+            if login.status_code in (401, 403):
+                raise SwitchAuthError(f"Login refused (HTTP {login.status_code})")
+            if login.status_code != 200:
+                raise SwitchConnectionError(f"Login failed (HTTP {login.status_code})")
 
-        # Get port statistics page
-        response = session.get(f"http://{ip}/PortStatisticsRpm.htm", timeout=REQUEST_TIMEOUT)
-        if response.status_code != 200:
-            _LOGGER.error("Failed to fetch PortStatisticsRpm.htm")
-            return None
-
-        soup = BeautifulSoup(response.text, "html.parser")
-
-        # Extract JavaScript block containing port statistics
-        script_text = soup.find("script")
-        if not script_text:
-            _LOGGER.error("No script block found in the HTML!")
-            return None
-        script_text = script_text.string
-
-        # Extract 'pkts' array
-        pkts_match = re.search(r"pkts:\[(.*?)\]", script_text)
-        if not pkts_match:
-            _LOGGER.error("No packet data found!")
-            return None
-        pkts_values = list(map(int, pkts_match.group(1).split(",")))
-
-        # Extract Port Status (Enabled/Disabled)
-        state_match = re.search(r"state:\[(.*?)\]", script_text)
-        state_values = list(map(int, state_match.group(1).split(",")))
-
-        # Extract Link Status (Speed or Link Down)
-        link_match = re.search(r"link_status:\[(.*?)\]", script_text)
-        link_values = list(map(int, link_match.group(1).split(",")))
-
-        # Extract Number of Ports
-        max_port_num_match = re.search(r"var max_port_num = (\d+);", script_text)
-        if not max_port_num_match:
-            _LOGGER.error("Could not find max_port_num!")
-            return None
-        max_port_num = int(max_port_num_match.group(1))
-
-        # Organize Data by Port
-        port_stats = {}
-        for i in range(max_port_num):
-            port_stats[i + 1] = {
-                "state": TPstate.get(state_values[i], "Unknown"),
-                "link_status": TPlinkStatus.get(link_values[i], "Unknown"),
-                "tx_good": pkts_values[i * 4],
-                "tx_bad": pkts_values[i * 4 + 1],
-                "rx_good": pkts_values[i * 4 + 2],
-                "rx_bad": pkts_values[i * 4 + 3]
-            }
-
-        return port_stats
-    except requests.Timeout:
-        _LOGGER.warning(
-            "Timeout fetching port statistics from %s after %ss",
-            ip,
-            REQUEST_TIMEOUT,
-        )
-        return None
+            response = session.get(f"{base_url}/{page}", timeout=REQUEST_TIMEOUT)
     except requests.RequestException as err:
-        _LOGGER.error("Network error fetching port statistics from %s: %s", ip, err)
-        return None
-
-def fetch_system_info(ip, username, password):
-    """Fetch system info from the TP-Link switch web interface."""
-    session = requests.Session()
-    data = {"logon": "Login", "username": username, "password": password}
+        raise SwitchConnectionError(f"Error talking to {ip}: {err}") from err
 
     try:
-        # Login to the switch
-        login_response = session.post(
-            f"http://{ip}/logon.cgi",
-            data=data,
-            timeout=REQUEST_TIMEOUT,
-        )
-        if login_response.status_code != 200:
-            _LOGGER.error(f"Login failed during system info fetch: {login_response.status_code}")
-            return None
-        
-        # Get system info page
-        response = session.get(f"http://{ip}/SystemInfoRpm.htm", timeout=REQUEST_TIMEOUT)
-        
         if response.status_code != 200:
-            _LOGGER.error(f"Failed to fetch system info (HTTP {response.status_code})")
-            return None
+            raise SwitchConnectionError(f"{page} returned HTTP {response.status_code}")
+        return parser(response.text)
+    except SwitchError as err:
+        # A failed login is also answered with HTTP 200. The login result is
+        # only consulted when the page is unusable, so that firmware with
+        # unknown result codes keeps working as long as it delivers data.
+        result = _login_result(login.text)
+        if result in _LOGIN_BAD_CREDENTIALS:
+            raise SwitchAuthError("Wrong username or password") from err
+        if result in _LOGIN_TOO_MANY_SESSIONS:
+            raise SwitchBusyError("Too many users are logged in") from err
+        raise
 
-        soup = BeautifulSoup(response.text, "html.parser")
 
-        # Extract JavaScript block containing system info
-        script_tag = soup.find("script")
-        if not script_tag or not script_tag.string:
-            _LOGGER.error("No script block found in SystemInfoRpm.htm")
-            return None
+def _login_result(html: str) -> int | None:
+    """Return the login result code, or None if the page has none."""
+    match = re.search(r"logonInfo\s*=\s*(?:new\s+Array\s*\(|\[)\s*(\d+)", html)
+    return int(match.group(1)) if match else None
 
-        script_text = script_tag.string
 
-        # Debug: Log script text
-        _LOGGER.debug("System Info Script Block retrieved")
+def _int_array(html: str, name: str) -> list[int]:
+    """Return a JavaScript integer array such as state:[1,1,0]."""
+    match = re.search(rf"\b{name}\s*:\s*\[([^\]]*)\]", html)
+    if not match:
+        raise SwitchDataError(f"'{name}' not found in the port statistics")
+    try:
+        return [int(value) for value in match.group(1).split(",") if value.strip()]
+    except ValueError as err:
+        raise SwitchDataError(f"'{name}' contains unexpected values") from err
 
-        # Extract system info safely
-        def extract_value(pattern):
-            match = re.search(pattern, script_text, re.DOTALL)  # Use DOTALL to match across lines
-            return match.group(1).strip() if match else "Unknown"
 
-        info = {
-            "device_model": extract_value(r'descriStr:\[\s*"([^"]+)"\s*\]'),
-            "mac_address": extract_value(r'macStr:\[\s*"([^"]+)"\s*\]'),
-            "ip_address": extract_value(r'ipStr:\[\s*"([^"]+)"\s*\]'),
-            "subnet_mask": extract_value(r'netmaskStr:\[\s*"([^"]+)"\s*\]'),
-            "default_gateway": extract_value(r'gatewayStr:\[\s*"([^"]+)"\s*\]'),
-            "firmware_version": extract_value(r'firmwareStr:\[\s*"([^"]+)"\s*\]'),
-            "hardware_version": extract_value(r'hardwareStr:\[\s*"([^"]+)"\s*\]')
+def parse_port_statistics(html: str) -> dict[int, dict[str, Any]]:
+    """Parse PortStatisticsRpm.htm."""
+    match = re.search(r"\bmax_port_num\s*=\s*(\d+)", html)
+    if not match:
+        raise SwitchDataError("'max_port_num' not found in the port statistics")
+    port_count = int(match.group(1))
+
+    states = _int_array(html, "state")
+    links = _int_array(html, "link_status")
+    packets = _int_array(html, "pkts")
+    if min(len(states), len(links), len(packets) // 4) < port_count:
+        raise SwitchDataError("The port statistics are incomplete")
+
+    ports = {}
+    for index in range(port_count):
+        tx_good, tx_bad, rx_good, rx_bad = packets[index * 4 : index * 4 + 4]
+        ports[index + 1] = {
+            "state": PORT_STATES.get(states[index], "Unknown"),
+            "link_status": LINK_STATUS.get(links[index], "Unknown"),
+            "tx_good": tx_good,
+            "tx_bad": tx_bad,
+            "rx_good": rx_good,
+            "rx_bad": rx_bad,
         }
+    return ports
 
-        # Verify we extracted a valid MAC address 
-        if info["mac_address"] == "Unknown":
-            _LOGGER.error("Failed to extract MAC address from system info")
-            return None
 
-        return info
-    except requests.Timeout:
-        _LOGGER.warning(
-            "Timeout fetching system info from %s after %ss",
-            ip,
-            REQUEST_TIMEOUT,
-        )
-        return None
-    except requests.RequestException as e:
-        _LOGGER.error(f"Network error in fetch_system_info: {str(e)}")
-        return None
-    except Exception as e:
-        _LOGGER.error(f"Exception in fetch_system_info: {str(e)}")
-        return None
+def parse_system_info(html: str) -> dict[str, str]:
+    """Parse SystemInfoRpm.htm."""
+
+    def extract(name: str) -> str:
+        match = re.search(rf'\b{name}\s*:\s*\[\s*"([^"]+)"\s*\]', html)
+        return match.group(1).strip() if match else "Unknown"
+
+    info = {
+        "device_model": extract("descriStr"),
+        "mac_address": extract("macStr"),
+        "firmware_version": extract("firmwareStr"),
+        "hardware_version": extract("hardwareStr"),
+    }
+    if info["mac_address"] == "Unknown":
+        raise SwitchDataError("MAC address not found in the system info")
+    return info

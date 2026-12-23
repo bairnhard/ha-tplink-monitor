@@ -1,0 +1,117 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "TP-Link Switch Monitor einrichten",
+                "description": "Gib die Daten deines TP-Link-Switches ein.",
+                "data": {
+                    "ip": "IP-Adresse des Switches",
+                    "username": "Benutzername",
+                    "password": "Passwort",
+                    "scan_interval": "Abfrageintervall (Sekunden)",
+                    "mtu": "MTU-Größe",
+                    "port_name_1": "Name für Port 1",
+                    "port_name_2": "Name für Port 2",
+                    "port_name_3": "Name für Port 3",
+                    "port_name_4": "Name für Port 4",
+                    "port_name_5": "Name für Port 5",
+                    "port_name_6": "Name für Port 6",
+                    "port_name_7": "Name für Port 7",
+                    "port_name_8": "Name für Port 8",
+                    "port_name_9": "Name für Port 9",
+                    "port_name_10": "Name für Port 10",
+                    "port_name_11": "Name für Port 11",
+                    "port_name_12": "Name für Port 12",
+                    "port_name_13": "Name für Port 13",
+                    "port_name_14": "Name für Port 14",
+                    "port_name_15": "Name für Port 15",
+                    "port_name_16": "Name für Port 16",
+                    "port_name_17": "Name für Port 17",
+                    "port_name_18": "Name für Port 18",
+                    "port_name_19": "Name für Port 19",
+                    "port_name_20": "Name für Port 20",
+                    "port_name_21": "Name für Port 21",
+                    "port_name_22": "Name für Port 22",
+                    "port_name_23": "Name für Port 23",
+                    "port_name_24": "Name für Port 24"
+                },
+                "data_description": {
+                    "ip": "Nur die IP-Adresse, zum Beispiel 192.168.0.1.",
+                    "mtu": "Durchschnittliche Paketgröße zum Schätzen der Bandbreite. Der Switch zählt nur Pakete."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Erneut anmelden",
+                "description": "Der Switch hat die gespeicherten Zugangsdaten abgelehnt.",
+                "data": {
+                    "username": "Benutzername",
+                    "password": "Passwort"
+                }
+            },
+            "reconfigure": {
+                "title": "Verbindung ändern",
+                "description": "Ändere Adresse oder Zugangsdaten dieses Switches.",
+                "data": {
+                    "ip": "IP-Adresse des Switches",
+                    "username": "Benutzername",
+                    "password": "Passwort"
+                },
+                "data_description": {
+                    "ip": "Nur die IP-Adresse, zum Beispiel 192.168.0.1."
+                }
+            }
+        },
+        "error": {
+            "auth_failed": "Anmeldung fehlgeschlagen. Prüfe deine Zugangsdaten.",
+            "cannot_connect": "Verbindung zum TP-Link-Switch nicht möglich.",
+            "unknown": "Ein unbekannter Fehler ist aufgetreten.",
+            "too_many_sessions": "Am Switch ist keine Anmeldung mehr frei. Melde dich von seiner Weboberfläche ab und versuche es erneut.",
+            "unsupported": "Der Switch antwortet, aber seine Seiten konnten nicht gelesen werden. Modell oder Firmware werden möglicherweise nicht unterstützt."
+        },
+        "abort": {
+            "already_configured": "Dieser Switch ist bereits eingerichtet.",
+            "reauth_successful": "Die Zugangsdaten wurden aktualisiert.",
+            "reconfigure_successful": "Die Verbindungsdaten wurden aktualisiert.",
+            "wrong_device": "Der Switch unter dieser Adresse gehört nicht zu diesem Eintrag."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Optionen",
+                "description": "Änderungen werden sofort übernommen.",
+                "data": {
+                    "scan_interval": "Abfrageintervall (Sekunden)",
+                    "mtu": "MTU-Größe",
+                    "port_name_1": "Name für Port 1",
+                    "port_name_2": "Name für Port 2",
+                    "port_name_3": "Name für Port 3",
+                    "port_name_4": "Name für Port 4",
+                    "port_name_5": "Name für Port 5",
+                    "port_name_6": "Name für Port 6",
+                    "port_name_7": "Name für Port 7",
+                    "port_name_8": "Name für Port 8",
+                    "port_name_9": "Name für Port 9",
+                    "port_name_10": "Name für Port 10",
+                    "port_name_11": "Name für Port 11",
+                    "port_name_12": "Name für Port 12",
+                    "port_name_13": "Name für Port 13",
+                    "port_name_14": "Name für Port 14",
+                    "port_name_15": "Name für Port 15",
+                    "port_name_16": "Name für Port 16",
+                    "port_name_17": "Name für Port 17",
+                    "port_name_18": "Name für Port 18",
+                    "port_name_19": "Name für Port 19",
+                    "port_name_20": "Name für Port 20",
+                    "port_name_21": "Name für Port 21",
+                    "port_name_22": "Name für Port 22",
+                    "port_name_23": "Name für Port 23",
+                    "port_name_24": "Name für Port 24"
+                },
+                "data_description": {
+                    "mtu": "Durchschnittliche Paketgröße zum Schätzen der Bandbreite. Der Switch zählt nur Pakete."
+                }
+            }
+        }
+    }
+}

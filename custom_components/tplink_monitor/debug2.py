@@ -5,7 +5,7 @@ from bs4 import BeautifulSoup
 
 IP = "192.168.178.10"
 USERNAME = "admin"
-PASSWORD = "ih1h1kbh"
+PASSWORD = "changeme"
 
 def fetch_system_info(ip, username, password):
     """Fetch system info from the TP-Link switch web interface."""

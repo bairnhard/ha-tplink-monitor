@@ -1,0 +1,117 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Konfigurer TP-Link Switch Monitor",
+                "description": "Indtast oplysningerne for din TP-Link-switch.",
+                "data": {
+                    "ip": "Switchens IP-adresse",
+                    "username": "Brugernavn",
+                    "password": "Adgangskode",
+                    "scan_interval": "Opdateringsinterval (sekunder)",
+                    "mtu": "MTU-størrelse",
+                    "port_name_1": "Navn på port 1",
+                    "port_name_2": "Navn på port 2",
+                    "port_name_3": "Navn på port 3",
+                    "port_name_4": "Navn på port 4",
+                    "port_name_5": "Navn på port 5",
+                    "port_name_6": "Navn på port 6",
+                    "port_name_7": "Navn på port 7",
+                    "port_name_8": "Navn på port 8",
+                    "port_name_9": "Navn på port 9",
+                    "port_name_10": "Navn på port 10",
+                    "port_name_11": "Navn på port 11",
+                    "port_name_12": "Navn på port 12",
+                    "port_name_13": "Navn på port 13",
+                    "port_name_14": "Navn på port 14",
+                    "port_name_15": "Navn på port 15",
+                    "port_name_16": "Navn på port 16",
+                    "port_name_17": "Navn på port 17",
+                    "port_name_18": "Navn på port 18",
+                    "port_name_19": "Navn på port 19",
+                    "port_name_20": "Navn på port 20",
+                    "port_name_21": "Navn på port 21",
+                    "port_name_22": "Navn på port 22",
+                    "port_name_23": "Navn på port 23",
+                    "port_name_24": "Navn på port 24"
+                },
+                "data_description": {
+                    "ip": "Kun IP-adressen, for eksempel 192.168.0.1.",
+                    "mtu": "Gennemsnitlig pakkestørrelse, som bruges til at anslå båndbredden. Switchen tæller kun pakker."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Log ind igen",
+                "description": "Switchen afviste de gemte loginoplysninger.",
+                "data": {
+                    "username": "Brugernavn",
+                    "password": "Adgangskode"
+                }
+            },
+            "reconfigure": {
+                "title": "Skift forbindelse",
+                "description": "Skift adresse eller loginoplysninger for denne switch.",
+                "data": {
+                    "ip": "Switchens IP-adresse",
+                    "username": "Brugernavn",
+                    "password": "Adgangskode"
+                },
+                "data_description": {
+                    "ip": "Kun IP-adressen, for eksempel 192.168.0.1."
+                }
+            }
+        },
+        "error": {
+            "auth_failed": "Login mislykkedes. Kontrollér dine loginoplysninger.",
+            "cannot_connect": "Kan ikke oprette forbindelse til TP-Link-switchen.",
+            "unknown": "Der opstod en ukendt fejl.",
+            "too_many_sessions": "Switchen har ingen ledig loginsession. Log ud af dens webside, og prøv igen.",
+            "unsupported": "Switchen svarede, men dens sider kunne ikke læses. Modellen eller firmwaren er måske ikke understøttet."
+        },
+        "abort": {
+            "already_configured": "Denne switch er allerede konfigureret.",
+            "reauth_successful": "Loginoplysningerne er opdateret.",
+            "reconfigure_successful": "Forbindelsesindstillingerne er opdateret.",
+            "wrong_device": "Switchen på denne adresse er ikke den, som denne konfiguration blev oprettet til."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Indstillinger",
+                "description": "Ændringer træder i kraft med det samme.",
+                "data": {
+                    "scan_interval": "Opdateringsinterval (sekunder)",
+                    "mtu": "MTU-størrelse",
+                    "port_name_1": "Navn på port 1",
+                    "port_name_2": "Navn på port 2",
+                    "port_name_3": "Navn på port 3",
+                    "port_name_4": "Navn på port 4",
+                    "port_name_5": "Navn på port 5",
+                    "port_name_6": "Navn på port 6",
+                    "port_name_7": "Navn på port 7",
+                    "port_name_8": "Navn på port 8",
+                    "port_name_9": "Navn på port 9",
+                    "port_name_10": "Navn på port 10",
+                    "port_name_11": "Navn på port 11",
+                    "port_name_12": "Navn på port 12",
+                    "port_name_13": "Navn på port 13",
+                    "port_name_14": "Navn på port 14",
+                    "port_name_15": "Navn på port 15",
+                    "port_name_16": "Navn på port 16",
+                    "port_name_17": "Navn på port 17",
+                    "port_name_18": "Navn på port 18",
+                    "port_name_19": "Navn på port 19",
+                    "port_name_20": "Navn på port 20",
+                    "port_name_21": "Navn på port 21",
+                    "port_name_22": "Navn på port 22",
+                    "port_name_23": "Navn på port 23",
+                    "port_name_24": "Navn på port 24"
+                },
+                "data_description": {
+                    "mtu": "Gennemsnitlig pakkestørrelse, som bruges til at anslå båndbredden. Switchen tæller kun pakker."
+                }
+            }
+        }
+    }
+}

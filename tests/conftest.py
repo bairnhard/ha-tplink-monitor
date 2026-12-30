@@ -16,6 +16,8 @@ class FakeSwitch:
         self.login_code = 0
         self.mac = MAC
         self.packets = {port: (1000, 2000) for port in range(1, 9)}
+        self.errors = {}
+        self.links = {1: 6, 2: 5, 3: 4}
         self.serve()
 
     def serve(self):
@@ -59,13 +61,18 @@ hardwareStr:["TL-SG108E 4.0"]
         if self.login_code:
             return self._login_page
         count = len(self.packets)
-        pkts = ",".join(f"{tx},0,{rx},0" for rx, tx in self.packets.values())
+        pkts = ",".join(
+            f"{tx},{self.errors.get(port, (0, 0))[1]},"
+            f"{rx},{self.errors.get(port, (0, 0))[0]}"
+            for port, (rx, tx) in self.packets.items()
+        )
+        links = ",".join(str(self.links.get(port, 0)) for port in self.packets)
         return f"""<script>
 var max_port_num = {count};
 var port_middle_num = 16;
 var all_info = {{
 state:[{",".join(["1"] * count)},0,0],
-link_status:[6,5,4{",0" * (count - 3)},0,0],
+link_status:[{links},0,0],
 pkts:[{pkts},0,0]
 }};</script>"""
 

@@ -34,9 +34,9 @@ async def setup_entry(hass, **kwargs):
     return entry
 
 
-def sensor(hass, port=1):
+def sensor(hass, port=1, key=""):
     entity_id = er.async_get(hass).async_get_entity_id(
-        "sensor", DOMAIN, f"{MAC}_port_{port}"
+        "sensor", DOMAIN, f"{MAC}_port_{port}{key}"
     )
     return hass.states.get(entity_id)
 
@@ -69,6 +69,38 @@ async def test_bandwidth(hass, switch, clock):
         entity_id
     ).async_write_ha_state()
     assert float(sensor(hass).state) == 1.0
+
+
+async def test_port_diagnostics(hass, switch, clock):
+    switch.errors[1] = (7, 3)  # rx, tx
+    await setup_entry(hass)
+    link = sensor(hass, 1, "_link_speed")
+    assert link.state == "1000M Full"
+    assert link.name.endswith("Port 1 - NAS Link Speed")
+    assert sensor(hass, 8, "_link_speed").state == "Link Down"
+    assert sensor(hass, 1, "_rx_errors").state == "7"
+    assert sensor(hass, 1, "_tx_errors").state == "3"
+    assert sensor(hass, 1, "_rx_errors").attributes["state_class"] == "total_increasing"
+
+    # The packet counters exist, but the user has to enable them.
+    registry = er.async_get(hass)
+    for key, disabled in (("rx_errors", False), ("rx_packets", True)):
+        entity_id = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{MAC}_port_1_{key}"
+        )
+        assert registry.async_get(entity_id).disabled is disabled
+
+    switch.links[1] = 5  # the port negotiated down
+    switch.links[2] = 9  # a code this integration does not know
+    switch.errors[1] = (9, 3)
+    await poll(hass, clock)
+    assert sensor(hass, 1, "_link_speed").state == "100M Full"
+    assert sensor(hass, 2, "_link_speed").state == "unknown"
+    assert sensor(hass, 1, "_rx_errors").state == "9"
+
+    switch.fail(exc=requests.ConnectTimeout)
+    await poll(hass, clock)
+    assert sensor(hass, 1, "_link_speed").state == "unavailable"
 
 
 async def test_recovers_from_outage_without_spike(hass, switch, clock):

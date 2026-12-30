@@ -3,7 +3,8 @@ A Home Assistant integration to monitor bandwidth usage on TP-Link Easy Smart Sw
 
 ## Features
 - One bandwidth sensor per port, with long-term statistics
-- Link status and packet counters as attributes of each sensor
+- Link speed and RX/TX error sensors per port, plus packet counters (disabled by default)
+- Link status and packet counters as attributes of each bandwidth sensor
 - Optional name for each port
 - Setup and all settings in the Home Assistant UI
 
